@@ -1,0 +1,12 @@
+FROM node:20-alpine
+WORKDIR /app
+RUN apk add --no-cache openssl curl libc6-compat
+
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+COPY . .
+ENV DATABASE_URL="postgresql://myobot:myobot@localhost:5432/myobot_status"
+RUN npx prisma generate
+
+CMD ["npm", "run", "worker:processor"]
